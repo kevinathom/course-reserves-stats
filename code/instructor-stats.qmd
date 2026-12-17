@@ -208,11 +208,11 @@ make.table(dat_temp)
 
 ```{r}
 #| tbl-cap: "Number of views by term"
-dat_temp <- drop_na(dat) |>
+dat_temp <- dat |>
   group_by(Course.year, Course.term) |>
   summarize(Courses = length(unique(Course.code)),
             'Median\nenrollment' = median(Course.enrollment),
-            'Viewed\nitems' = length(unique(Citation)),
+            'Viewed\nitems' = length(unique(Title)),
             Views = sum(Total.views)
             ) |>
   arrange(Course.year, Course.term)
