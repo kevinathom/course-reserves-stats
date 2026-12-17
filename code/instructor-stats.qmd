@@ -42,8 +42,8 @@ colors_penn <- list(primary = c('#011f5b', '#990000'),
 # Load and join data (use data files with only relevant course codes)
 
 setwd('~/GitHub/course-reserves-stats/res/')
-data_file_metridoc <- 'leganto-usage-views-2026-12-16_Gibert.csv'
-data_file_alma <- c('citations_2026-12-17_Gibert.xlsx') # Enter one or more file names
+data_file_metridoc <- 'leganto-usage-views-2026-12-16_all-relabel.csv'
+data_file_alma <- c('citations_2026-12-17_Forrester.xlsx', 'citations_2026-12-17_Gibert.xlsx', 'citations_2026-12-17_Sepinwall.xlsx') # Enter one or more file names
 
 dat <-
   read_csv(data_file_metridoc,
@@ -58,7 +58,7 @@ dat <-
                             )
            ) |>
   filter(User.role == 'Student') |>
-  select(-Title)
+  rename(Title.metridoc = Title)
 
 dat_alma <-
   lapply(data_file_alma,
@@ -103,7 +103,7 @@ dat <- full_join(as.data.table(dat), dat_alma,
              by = c('Course.code'),
              unmatched = 'ignore'
              )
-dat$Title[is.na(dat$Title)] <- dat$Citation[is.na(dat$Title)]
+dat$Title[is.na(dat$Title)] <- dat$Title.metridoc[is.na(dat$Title)]
 dat[is.na(dat$Total.views), c('Files.downloaded', 'File.views', 'Full.text.views', 'Total.views')] <- 0
 # Escape characters that otherwise would break non-escaped kableExtra tables
 dat$Title <- gsub('&', '\\\\&', dat$Title) 
