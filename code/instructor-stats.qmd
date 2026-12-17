@@ -42,21 +42,24 @@ colors_penn <- list(primary = c('#011f5b', '#990000'),
 # Load and join data (use data files with only relevant course codes)
 
 setwd('~/GitHub/course-reserves-stats/res/')
-data_file_metridoc <- 'leganto-usage-views-2026-12-16_all-relabel.csv'
+data_file_metridoc <- c('leganto-usage-views-2026-12-16_Forrester.csv', 'leganto-usage-views-2026-12-16_Gibert.csv', 'leganto-usage-views-2026-12-16_Sepinwall.csv') # Enter one or more file names
 data_file_alma <- c('citations_2026-12-17_Forrester.xlsx', 'citations_2026-12-17_Gibert.xlsx', 'citations_2026-12-17_Sepinwall.xlsx') # Enter one or more file names
 
 dat <-
-  read_csv(data_file_metridoc,
-           name_repair = 'universal',
-           col_types = cols(.default = 'c',
-                            Event.date = 'D',
-                            Course.enrollment = 'n',
-                            Files.downloaded = 'n',
-                            File.views = 'n',
-                            Full.text.views = 'n',
-                            Total.views = 'n'
-                            )
-           ) |>
+  lapply(data_file_metridoc,
+         read_csv,
+         name_repair = 'universal',
+         col_types = cols(.default = 'c',
+                          Event.date = 'D',
+                          Course.enrollment = 'n',
+                          Files.downloaded = 'n',
+                          File.views = 'n',
+                          Full.text.views = 'n',
+                          Total.views = 'n'
+        )
+  )
+dat <- do.call(rbind, dat) |>
+  as.data.table() |>
   filter(User.role == 'Student') |>
   rename(Title.metridoc = Title)
 
